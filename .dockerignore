@@ -1,0 +1,18 @@
+# Секреты и локальные файлы
+.env
+.env.*.local
+.git
+.vscode
+.idea
+
+# Python caches
+__pycache__
+*.py[cod]
+.pytest_cache
+.venv
+venv
+
+# Runtime results
+Optimization_and_performance/results.md
+Optimization_and_performance/plans_before.txt
+Optimization_and_performance/plans_after.txt

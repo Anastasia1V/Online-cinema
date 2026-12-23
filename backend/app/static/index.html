@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online-cinema</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Online-cinema</a>
+    <nav>
+      <a href="#catalog">Каталог</a>
+      <a href="#account">Личный кабинет</a>
+      <a href="/docs" target="_blank" rel="noreferrer">API</a>
+    </nav>
+    <span id="session-label">Гость</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Фильмы и сериалы</p>
+      <h1>Смотрите. Сохраняйте. Оценивайте.</h1>
+      <p>Каталог фильмов, история просмотров, избранное и подписки.</p>
+    </section>
+
+    <section class="panel auth-panel" id="auth-panel">
+      <div class="auth-column">
+        <h2>Вход</h2>
+        <form id="login-form">
+          <label>Логин<input name="user_name" required minlength="1"></label>
+          <label>Пароль<input name="password" type="password" required></label>
+          <button type="submit">Войти</button>
+        </form>
+      </div>
+      <div class="auth-column">
+        <h2>Регистрация</h2>
+        <form id="register-form">
+          <label>Логин<input name="user_name" required minlength="3" maxlength="50"></label>
+          <label>Email<input name="user_email" type="email" required maxlength="255"></label>
+          <label>Пароль<input name="password" type="password" required minlength="8"></label>
+          <label>Дата рождения<input name="user_birthdate" type="date" required></label>
+          <label>Отображаемое имя<input name="display_name" required maxlength="100"></label>
+          <button type="submit">Создать аккаунт</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="signed-panel">
+      <div class="section-heading">
+        <div>
+          <h2>Личный кабинет</h2>
+          <p id="profile-label"></p>
+        </div>
+        <button class="secondary" id="logout-button">Выйти</button>
+      </div>
+      <div class="account-actions">
+        <form id="subscription-form" class="inline-form">
+          <label>Тариф<select name="type_id" id="subscription-types" required></select></label>
+          <label>Месяцев<input name="months" type="number" min="1" max="12" value="1" required></label>
+          <button type="submit">Купить подписку</button>
+        </form>
+      </div>
+      <div class="account-grid">
+        <div><h3>История просмотров</h3><div id="history-list" class="small-list"></div></div>
+        <div><h3>Избранное</h3><div id="favorites-list" class="small-list"></div></div>
+        <div><h3>Мои отзывы</h3><div id="reviews-list" class="small-list"></div></div>
+        <div><h3>Подписки</h3><div id="subscriptions-list" class="small-list"></div></div>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading">
+        <div><p class="eyebrow">Коллекция</p><h2>Каталог фильмов</h2></div>
+        <form id="search-form" class="search-form">
+          <input name="title" placeholder="Название фильма">
+          <button type="submit">Найти</button>
+        </form>
+      </div>
+      <div id="movie-list" class="movie-grid"></div>
+    </section>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+  </main>
+  <footer>Online-cinema · Учебный проект</footer>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

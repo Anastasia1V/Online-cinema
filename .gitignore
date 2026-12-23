@@ -1,0 +1,21 @@
+# Секреты и локальные настройки
+.env
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Результаты экспериментов, создаваемые локально
+Optimization_and_performance/results.md
+Optimization_and_performance/plans_before.txt
+Optimization_and_performance/plans_after.txt
