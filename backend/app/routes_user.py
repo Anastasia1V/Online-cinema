@@ -1,12 +1,9 @@
-"""Личный кабинет. Все пользовательские выборки ограничены текущим user_id."""
-
-from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
-
 from app import common, models, schemas
 from app.auth import get_current_user
 from app.database import get_session
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/my", tags=["user"])
 
@@ -14,7 +11,6 @@ router = APIRouter(prefix="/my", tags=["user"])
 def get_my_list(session, model, user, params):
     statement = select(model).where(model.user_id == user.user_id)
     return common.get_list(session, model, params, statement)
-
 
 
 @router.get("/profile")
@@ -73,8 +69,6 @@ def record_history(
     session.commit()
     row = common.find(session, models.History, history_id)
     return common.to_dict(row)
-
-
 
 
 @router.get("/favorites")
@@ -226,7 +220,8 @@ def cancel_subscription(
     try:
         session.execute(
             text(
-                "SELECT cancel_subscription(:user_id, :subscription_id, :reason)"
+                "SELECT cancel_subscription("
+                ":user_id, :subscription_id, :reason)"
             ),
             {
                 "user_id": user.user_id,

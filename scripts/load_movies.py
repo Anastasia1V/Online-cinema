@@ -1,5 +1,3 @@
-"""Пакетная загрузка фильмов из CSV с проверкой и обработкой ошибок."""
-
 import csv
 import sys
 from pathlib import Path
@@ -19,21 +17,18 @@ def validate(row):
     }
     missing_fields = required_fields.difference(row.keys())
     if missing_fields:
-        return "в CSV отсутствуют столбцы: " + ", ".join(sorted(missing_fields))
-
+        return "в CSV отсутствуют столбцы: " + ", ".join(
+            sorted(missing_fields))
     if any(row[field] is None for field in required_fields):
         return "в строке не хватает значений столбцов"
-
     title = row["movie_title"].strip()
     if not title:
         return "пустое название"
     if len(title) > 150:
         return "название длиннее 150 символов"
-
     for field in ["release_year", "movie_duration", "age_restriction"]:
         if not row[field].lstrip("-").isdigit():
             return f"{field} должно быть числом"
-
     year = int(row["release_year"])
     duration = int(row["movie_duration"])
     age = int(row["age_restriction"])
@@ -43,7 +38,6 @@ def validate(row):
         return "длительность должна быть положительной"
     if age not in {0, 6, 12, 16, 18}:
         return "недопустимый возрастной рейтинг"
-
     genres = [value.strip() for value in row["genres"].split(";")]
     if not 1 <= len(genres) <= 3 or any(not value for value in genres):
         return "укажите от одного до трёх жанров"
@@ -64,7 +58,6 @@ def insert_movie(connection, row):
             int(row["age_restriction"]),
         ),
     ).fetchone()[0]
-
     for raw_genre_name in row["genres"].split(";"):
         genre_name = raw_genre_name.strip()
         genre = connection.execute(
@@ -79,12 +72,10 @@ def insert_movie(connection, row):
 
 
 def load_row(connection, row):
-    """Возвращает текст ошибки или None, если фильм загружен."""
     error = validate(row)
     if error is not None:
         return error
     try:
-        # Вложенная транзакция = SAVEPOINT на одну строку
         with connection.transaction():
             insert_movie(connection, row)
     except (psycopg.Error, ValueError) as exception:
@@ -94,7 +85,7 @@ def load_row(connection, row):
 
 def load(path, database_name="cinema_db"):
     loaded = 0
-    errors = []
+    errors = list()
     with psycopg.connect(dbname=database_name) as connection:
         with open(path, encoding="utf-8") as file:
             # Вся загрузка - одна транзакция

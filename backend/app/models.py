@@ -1,20 +1,8 @@
-"""ORM-модели соответствуют database/schema.sql и миграциям Alembic."""
-
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import (
-    BigInteger,
-    CheckConstraint,
-    ForeignKey,
-    Identity,
-    Index,
-    Numeric,
-    String,
-    Text,
-    UniqueConstraint,
-    text,
-)
+from sqlalchemy import (BigInteger, CheckConstraint, ForeignKey, Identity,
+                        Index, Numeric, String, Text, UniqueConstraint, text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import Date, DateTime, Integer
@@ -44,7 +32,6 @@ class User(Base):
             name="chk_user_email_not_empty",
         ),
     )
-
     user_id: Mapped[int] = id_column()
     user_name: Mapped[str] = mapped_column(String(50), unique=True)
     user_email: Mapped[str] = mapped_column(String(255), unique=True)
@@ -64,7 +51,6 @@ class Profile(Base):
             name="chk_display_name_not_empty",
         ),
     )
-
     user_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey(
@@ -99,7 +85,6 @@ class Movie(Base):
             name="chk_movie_title_not_empty",
         ),
     )
-
     movie_id: Mapped[int] = id_column()
     movie_title: Mapped[str] = mapped_column(String(150))
     release_year: Mapped[int] = mapped_column(Integer)
@@ -116,7 +101,6 @@ class Genre(Base):
             name="chk_genre_name_not_empty",
         ),
     )
-
     genre_id: Mapped[int] = id_column()
     genre_name: Mapped[str] = mapped_column(String(60), unique=True)
     genre_description: Mapped[str | None] = mapped_column(Text)
@@ -124,7 +108,6 @@ class Genre(Base):
 
 class MovieGenre(Base):
     __tablename__ = "movie_genres"
-
     movie_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey(
@@ -147,7 +130,6 @@ class MovieGenre(Base):
 
 class History(Base):
     __tablename__ = "history"
-
     history_id: Mapped[int] = id_column()
     user_id: Mapped[int] = mapped_column(
         ForeignKey(
@@ -170,7 +152,6 @@ class History(Base):
 
 class Favorite(Base):
     __tablename__ = "favorites"
-
     user_id: Mapped[int] = mapped_column(
         ForeignKey(
             "users.user_id",
@@ -209,7 +190,6 @@ class Review(Base):
             name="chk_review_title_not_empty",
         ),
     )
-
     review_id: Mapped[int] = id_column()
     user_id: Mapped[int] = mapped_column(
         ForeignKey(
@@ -245,7 +225,6 @@ class SubscriptionType(Base):
             name="chk_subscription_type_name_not_empty",
         ),
     )
-
     type_id: Mapped[int] = id_column()
     type_name: Mapped[str] = mapped_column(String(60), unique=True)
     monthly_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
@@ -275,7 +254,6 @@ class Subscription(Base):
             postgresql_where=text("sub_state = 'active'"),
         ),
     )
-
     subscription_id: Mapped[int] = id_column()
     user_id: Mapped[int] = mapped_column(
         ForeignKey(
@@ -309,7 +287,6 @@ class Purchase(Base):
             name="purchases_payment_amount_check",
         ),
     )
-
     purchase_id: Mapped[int] = id_column()
     subscription_id: Mapped[int] = mapped_column(
         ForeignKey(
@@ -326,7 +303,6 @@ class Purchase(Base):
 
 class AuditLog(Base):
     __tablename__ = "audit_log"
-
     audit_id: Mapped[int] = id_column()
     table_name: Mapped[str] = mapped_column(String(80))
     operation_type: Mapped[str] = mapped_column(String(10))

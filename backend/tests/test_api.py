@@ -1,10 +1,9 @@
 import os
 
 import psycopg
-from fastapi.testclient import TestClient
-
 from app.main import app
 from conftest import TEST_PASSWORD
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -44,7 +43,6 @@ def test_self_registration_is_available_without_admin():
     )
     assert response.status_code == 201
     assert response.json()["user_name"] == "new_user_2026"
-
     login = client.post(
         "/auth/login",
         json={
@@ -106,7 +104,6 @@ def test_validation_and_database_errors():
         headers=headers,
     )
     assert bad.status_code == 422
-
     duplicate = client.post(
         "/admin/genres",
         json={"genre_name": "Драма"},
@@ -119,7 +116,6 @@ def test_review_does_not_require_watch_history():
     headers = auth_headers("anna")
     history_before = client.get("/my/history", headers=headers).json()
     assert all(row["movie_id"] != 3 for row in history_before)
-
     review = {"review_rating": 8, "review_title": "Хорошо"}
     first = client.post(
         "/my/reviews/3",
@@ -127,14 +123,12 @@ def test_review_does_not_require_watch_history():
         headers=headers,
     )
     assert first.status_code == 201
-
     second = client.post(
         "/my/reviews/3",
         json=review,
         headers=headers,
     )
     assert second.status_code == 409
-
     history_after = client.get("/my/history", headers=headers).json()
     assert all(row["movie_id"] != 3 for row in history_after)
 
@@ -149,7 +143,6 @@ def test_user_business_scenarios():
         "/my/favorites/2",
         headers=headers,
     ).status_code == 204
-
     bought = client.post(
         "/my/subscriptions",
         json={"type_id": 1, "months": 1},
@@ -157,7 +150,6 @@ def test_user_business_scenarios():
     )
     assert bought.status_code == 201
     assert bought.json()["purchase"] is not None
-
     subscription_id = bought.json()["subscription_id"]
     cancelled = client.post(
         f"/my/subscriptions/{subscription_id}/cancel",
@@ -166,7 +158,6 @@ def test_user_business_scenarios():
     )
     assert cancelled.status_code == 200
     assert cancelled.json()["sub_state"] == "cancelled"
-
     with psycopg.connect(
         host=os.environ.get("PGHOST", "db"),
         port=int(os.environ.get("PGPORT", "5432")),

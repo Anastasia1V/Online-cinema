@@ -1,5 +1,3 @@
-"""Одно подключение к PostgreSQL на роль приложения."""
-
 import os
 from collections.abc import Iterator
 

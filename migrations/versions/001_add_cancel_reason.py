@@ -1,5 +1,3 @@
-"""Добавляет причину отмены подписки, сохраняя существующие строки."""
-
 from alembic import op
 import sqlalchemy as sa
 

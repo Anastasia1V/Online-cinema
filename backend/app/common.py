@@ -39,19 +39,16 @@ def get_column(model, name):
 def get_list(session, model, params, statement=None):
     if statement is None:
         statement = select(model)
-
     if params.filter_by is not None and params.filter_value is not None:
         column = get_column(model, params.filter_by)
-        statement = statement.where(cast(column, String) == params.filter_value)
-
+        statement = statement.where(cast(
+            column, String) == params.filter_value)
     if params.sort_by is not None:
         column = get_column(model, params.sort_by)
         if params.order == "desc":
             statement = statement.order_by(column.desc())
         else:
             statement = statement.order_by(column.asc())
-
-    # Первичный ключ в конце задаёт устойчивый порядок для LIMIT/OFFSET.
     primary_keys = list(model.__table__.primary_key.columns)
     statement = statement.order_by(*primary_keys)
     statement = statement.limit(params.limit).offset(params.offset)

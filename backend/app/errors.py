@@ -1,5 +1,3 @@
-"""Переводит типовые ошибки PostgreSQL в понятные HTTP-ответы."""
-
 import logging
 
 from fastapi.responses import JSONResponse
@@ -29,7 +27,6 @@ def database_error(request, error):
         request.method,
         request.url.path,
     )
-
     if code == "P0001":
         detail = getattr(
             getattr(original, "diag", None),
@@ -41,7 +38,6 @@ def database_error(request, error):
         status, detail = ERRORS[code]
     else:
         status, detail = 500, "Внутренняя ошибка базы данных"
-
     return JSONResponse(status_code=status, content={"detail": detail})
 
 

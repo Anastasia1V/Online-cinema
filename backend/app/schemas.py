@@ -1,5 +1,3 @@
-"""Pydantic-модели: проверяют формат данных до обращения к PostgreSQL."""
-
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal

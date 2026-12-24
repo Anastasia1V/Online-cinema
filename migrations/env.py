@@ -1,5 +1,3 @@
-"""Настройка Alembic для PostgreSQL и моделей SQLAlchemy."""
-
 import os
 
 from alembic import context

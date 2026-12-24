@@ -1,5 +1,5 @@
-from concurrent.futures import ThreadPoolExecutor
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 
@@ -25,9 +25,7 @@ def buy_subscription(_):
 def test_parallel_purchases_are_serialized():
     with ThreadPoolExecutor(max_workers=2) as executor:
         subscription_ids = list(executor.map(buy_subscription, [1, 2]))
-
     assert len(set(subscription_ids)) == 2
-
     with connect() as connection:
         rows = connection.execute(
             """SELECT sub_state, COUNT(*)
@@ -39,7 +37,6 @@ def test_parallel_purchases_are_serialized():
         states = {state: count for state, count in rows}
         assert states.get("active") == 1
         assert states.get("future") == 1
-
         connection.execute(
             "DELETE FROM purchases WHERE subscription_id = ANY(%s)",
             (subscription_ids,),
@@ -54,7 +51,7 @@ def test_partial_unique_index_rejects_second_active_subscription():
     with connect() as connection:
         try:
             with connection.transaction():
-                # Отключаем триггеры только в этом учебном тесте, чтобы
+                # Отключаем триггеры только в этом тесте, чтобы
                 # проверить именно частичный уникальный индекс.
                 connection.execute(
                     "SET LOCAL session_replication_role = 'replica'"

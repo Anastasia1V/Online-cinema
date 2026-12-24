@@ -1,6 +1,3 @@
-"""Проверяет разделение прав приложения и внутренних SQL-функций."""
-
-
 def test_application_role_cannot_write_subscription_tables(db):
     row = db.execute(
         """
@@ -22,7 +19,6 @@ def test_application_role_cannot_write_subscription_tables(db):
             )
         """
     ).fetchone()
-
     assert row == (False, False, False, False, False)
 
 
@@ -53,7 +49,6 @@ def test_internal_logic_role_has_only_required_write_access(db):
             )
         """
     ).fetchone()
-
     assert row == (True, True, True, True, True, True, False)
 
 
@@ -73,5 +68,4 @@ def test_logic_role_cannot_login_and_owns_business_functions(db):
               'public.buy_subscription(bigint,bigint,integer)'::regprocedure
         """
     ).fetchone()
-
     assert row == (False, False, False, False, 'cinema_logic')

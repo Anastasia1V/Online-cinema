@@ -1,21 +1,12 @@
-"""Точка входа FastAPI. Frontend обслуживается тем же приложением."""
-
 from pathlib import Path
 
+from app import (models, routes_admin, routes_auth, routes_public,
+                 routes_reports, routes_user, schemas)
+from app.crud import add_crud
+from app.errors import add_error_handlers
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-
-from app import models, schemas
-from app import (
-    routes_admin,
-    routes_auth,
-    routes_public,
-    routes_reports,
-    routes_user,
-)
-from app.crud import add_crud
-from app.errors import add_error_handlers
 
 app = FastAPI(
     title="Online-cinema API",

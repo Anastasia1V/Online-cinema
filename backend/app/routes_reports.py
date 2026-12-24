@@ -1,13 +1,10 @@
-"""Выполняет подготовленные SQL-отчёты из папки проекта."""
-
 from pathlib import Path
-
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import text
-from sqlalchemy.orm import Session
 
 from app.auth import get_admin
 from app.database import get_session
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 ROOT = Path(__file__).resolve().parents[2]
 QUERY_FOLDER = ROOT / "SQL_and_analytical_functionality" / "queries"

@@ -1,11 +1,8 @@
-"""Публичное чтение каталога, справочников и отзывов."""
-
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
-
 from app import common, models
 from app.database import get_session
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 router = APIRouter(tags=["public"])
 

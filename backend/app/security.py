@@ -1,5 +1,3 @@
-"""Хеширование паролей и создание JWT-токенов."""
-
 import base64
 import hashlib
 import hmac
@@ -9,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
-PASSWORD_ITERATIONS = 600_000
+PASSWORD_ITERATIONS = 600000
 PASSWORD_SALT_SIZE = 16
 TOKEN_LIFETIME_HOURS = 12
 TOKEN_ALGORITHM = "HS256"
@@ -81,7 +79,8 @@ def read_access_token(token: str) -> int | None:
             algorithms=[TOKEN_ALGORITHM],
         )
         user_id = int(payload["sub"])
-    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError, RuntimeError):
+    except (jwt.InvalidTokenError,
+            KeyError, TypeError, ValueError, RuntimeError):
         return None
     if user_id <= 0:
         return None

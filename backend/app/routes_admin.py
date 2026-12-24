@@ -1,13 +1,10 @@
-"""Административные CRUD-операции и служебные действия."""
-
-from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
-
 from app import common, models, schemas
 from app.auth import get_admin
 from app.database import get_session
 from app.security import hash_password
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
 router = APIRouter(
     prefix="/admin",
@@ -17,7 +14,6 @@ router = APIRouter(
 
 
 def add_crud(app, name, model, create_schema, update_schema):
-    """Добавляет простой CRUD для справочника или сущности каталога."""
     from fastapi import APIRouter as Router
 
     child = Router(
@@ -39,7 +35,7 @@ def add_crud(app, name, model, create_schema, update_schema):
 
     @child.post("", status_code=201)
     def create(
-        data: create_schema,
+        data: create_schema,  # type: ignore[valid-type]
         session: Session = Depends(get_session),
     ):
         row = model(**data.model_dump())
@@ -48,7 +44,7 @@ def add_crud(app, name, model, create_schema, update_schema):
     @child.patch("/{record_id}")
     def update(
         record_id: int,
-        data: update_schema,
+        data: update_schema,  # type: ignore[valid-type]
         session: Session = Depends(get_session),
     ):
         row = common.find(session, model, record_id)

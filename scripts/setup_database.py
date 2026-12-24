@@ -1,11 +1,3 @@
-"""Создаёт БД, применяет Alembic, наполняет её и настраивает права.
-
-Примеры:
-    python scripts/setup_database.py cinema_db small
-    python scripts/setup_database.py cinema_big large --reset
-    python scripts/setup_database.py cinema_test empty --reset
-"""
-
 import os
 import subprocess
 import sys
@@ -47,7 +39,6 @@ def database_exists(name):
 def database_is_ready(name):
     if not database_exists(name):
         return False
-
     with admin_connection(name) as connection:
         row = connection.execute(
             """
@@ -78,7 +69,6 @@ def create_app_role():
     password = os.environ.get("APP_DB_PASSWORD")
     if not password:
         raise RuntimeError("Не задан APP_DB_PASSWORD.")
-
     with admin_connection(autocommit=True) as connection:
         exists = connection.execute(
             "SELECT 1 FROM pg_roles WHERE rolname = 'cinema_app'"
@@ -116,7 +106,6 @@ def run_alembic(database_name):
 def seed_database(database_name, size):
     if size == "empty":
         return
-
     env = os.environ.copy()
     env["DATABASE_ADMIN_URL"] = URL.create(
         "postgresql",
@@ -142,21 +131,16 @@ def seed_database(database_name, size):
 def install_database_objects(database_name, size):
     logic = "Server_logic_and_data_integrity"
     views = "SQL_and_analytical_functionality/views"
-
     with admin_connection(database_name, autocommit=True) as connection:
         run_sql_file(connection, "database/schema.sql")
         run_sql_file(connection, "database/initial_dictionaries.sql")
-
     run_alembic(database_name)
-
     with admin_connection(database_name, autocommit=True) as connection:
         run_sql_file(connection, f"{logic}/functions.sql")
         run_sql_file(connection, f"{views}/v_watch_history.sql")
         run_sql_file(connection, f"{views}/v_movie_statistics.sql")
         run_sql_file(connection, f"{views}/mv_monthly_revenue.sql")
-
     seed_database(database_name, size)
-
     with admin_connection(database_name, autocommit=True) as connection:
         run_sql_file(connection, f"{logic}/triggers.sql")
         create_app_role()
@@ -168,11 +152,10 @@ def install_database_objects(database_name, size):
 def setup(name, size, reset=False):
     if size not in {"small", "large", "empty"}:
         raise ValueError("Размер данных должен быть small, large или empty.")
-
     if database_is_ready(name) and not reset:
-        print(f"База {name} уже создана. Для пересоздания используйте --reset.")
+        print(f"База {
+            name} уже создана. Для пересоздания используйте --reset.")
         return
-
     create_database(name, reset=reset)
     install_database_objects(name, size)
     print(f"База {name} готова.")

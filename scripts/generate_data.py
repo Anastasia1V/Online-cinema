@@ -13,21 +13,21 @@ from faker import Faker
 from psycopg.rows import dict_row
 
 SMALL_DATA = {
-    "users": 1_000,
+    "users": 1000,
     "movies": 500,
     "subscriptions": 200,
-    "history": 2_000,
-    "favorites": 2_000,
+    "history": 2000,
+    "favorites": 2000,
     "reviews": 500,
 }
 
 LARGE_DATA = {
-    "users": 100_000,
-    "movies": 5_000,
-    "subscriptions": 20_000,
-    "history": 200_000,
-    "favorites": 50_000,
-    "reviews": 30_000,
+    "users": 100000,
+    "movies": 5000,
+    "subscriptions": 20000,
+    "history": 200000,
+    "favorites": 50000,
+    "reviews": 30000,
 }
 
 FEMALE_ADJECTIVES = [
@@ -136,7 +136,7 @@ FEMALE_NOUNS = [
 
 def make_password_hash(password: str) -> str:
     salt = secrets.token_bytes(16)
-    iterations = 600_000
+    iterations = 600000
     digest = hashlib.pbkdf2_hmac(
         "sha256",
         password.encode("utf-8"),
@@ -145,7 +145,6 @@ def make_password_hash(password: str) -> str:
     )
     salt_text = base64.urlsafe_b64encode(salt).decode("ascii")
     digest_text = base64.urlsafe_b64encode(digest).decode("ascii")
-
     return f"pbkdf2_sha256${iterations}${salt_text}${digest_text}"
 
 
@@ -157,7 +156,6 @@ def copy_rows(
 ) -> None:
     column_sql = ", ".join(columns)
     query = f"COPY {table_name} ({column_sql}) FROM STDIN"
-
     with conn.cursor() as cur:
         with cur.copy(query) as copy:
             for row in rows:
@@ -171,7 +169,6 @@ def read_dictionaries(
         with conn.cursor() as cur:
             cur.execute("SELECT genre_id FROM genres ORDER BY genre_id")
             genre_ids = [row["genre_id"] for row in cur.fetchall()]
-
             cur.execute(
                 "SELECT type_id, monthly_price "
                 "FROM subscription_types ORDER BY type_id"
@@ -180,15 +177,12 @@ def read_dictionaries(
                 row["type_id"]: row["monthly_price"]
                 for row in cur.fetchall()
             }
-
     if len(genre_ids) != 20:
         raise RuntimeError("В таблице genres должно быть 20 записей.")
-
     if len(type_prices) != 3:
         raise RuntimeError(
             "В таблице subscription_types должно быть 3 записи."
         )
-
     return genre_ids, type_prices
 
 
@@ -199,17 +193,14 @@ def make_counts(
 ) -> list[int]:
     if total_count > user_count * max_per_user:
         raise ValueError("Слишком много записей для заданного ограничения.")
-
     counts = [0] * user_count
     selected_slots = random.sample(
         range(user_count * max_per_user),
         total_count,
     )
-
     for slot in selected_slots:
         user_index = slot // max_per_user
         counts[user_index] += 1
-
     return counts
 
 
@@ -217,18 +208,15 @@ def make_movie_title(fake_ru: Faker, movie_number: int) -> str:
     title_number = movie_number - 1
     adjective_index = title_number // len(FEMALE_NOUNS)
     noun_index = title_number % len(FEMALE_NOUNS)
-
     if adjective_index < len(FEMALE_ADJECTIVES):
         adjective = FEMALE_ADJECTIVES[adjective_index]
         noun = FEMALE_NOUNS[noun_index]
         return f"{adjective} {noun}"
-
     title = fake_ru.sentence(nb_words=4).strip().rstrip(".")
     return f"{title} {movie_number}"
 
 
 def make_unusable_credential() -> str:
-    """Создаёт уникальный маркер для аккаунта без пароля для входа."""
     return f"disabled${secrets.token_urlsafe(32)}"
 
 
@@ -236,7 +224,7 @@ def make_users(
     count: int,
     fake_en: Faker,
 ) -> list[tuple[object, ...]]:
-    users = []
+    users = list()
     for number in range(1, count + 1):
         if number == 1:
             user_name = "admin"
@@ -258,7 +246,6 @@ def make_users(
                 is_admin,
             )
         )
-
     return users
 
 
@@ -266,14 +253,13 @@ def make_profiles(
     count: int,
     fake_ru: Faker,
 ) -> list[tuple[object, ...]]:
-    profiles = []
+    profiles = list()
     for user_id in range(1, count + 1):
         display_name = fake_ru.name()
         user_description = fake_ru.sentence(nb_words=10)
         profiles.append(
             (user_id, display_name[:80], user_description)
         )
-
     return profiles
 
 
@@ -281,20 +267,17 @@ def make_movies(
     count: int,
     fake_ru: Faker,
 ) -> list[tuple[object, ...]]:
-    movies = []
+    movies = list()
     used_titles: set[str] = set()
-
     for movie_id in range(1, count + 1):
         title = make_movie_title(fake_ru, movie_id)
         while title in used_titles:
             title = f"{title} {movie_id}"
         used_titles.add(title)
-
         release_year = random.randint(1950, 2026)
         movie_duration = random.randint(78, 210)
         age_restriction = random.choice([0, 6, 12, 16, 18])
         movie_description = fake_ru.paragraph(nb_sentences=3)
-
         movies.append(
             (
                 title[:150],
@@ -304,7 +287,6 @@ def make_movies(
                 movie_description,
             )
         )
-
     return movies
 
 
@@ -312,13 +294,12 @@ def make_movie_genres(
     movie_count: int,
     genre_ids: Sequence[int],
 ) -> list[tuple[int, int]]:
-    links = []
+    links = list()
     for movie_id in range(1, movie_count + 1):
         genre_count = random.randint(1, 3)
         selected_genres = random.sample(genre_ids, genre_count)
         for genre_id in selected_genres:
             links.append((movie_id, genre_id))
-
     return links
 
 
@@ -332,14 +313,11 @@ def make_subscriptions(
     type_ids = list(type_prices.keys())
     states = ["active", "expired", "future", "cancelled"]
     weights = [35, 40, 15, 10]
-
-    subscriptions = []
-    purchases = []
-
+    subscriptions = list()
+    purchases = list()
     for subscription_id, user_id in enumerate(user_ids, start=1):
         type_id = random.choice(type_ids)
         sub_state = random.choices(states, weights=weights, k=1)[0]
-
         if sub_state == "active":
             sub_start = today - timedelta(days=random.randint(1, 20))
             sub_end = today + timedelta(days=random.randint(1, 29))
@@ -352,11 +330,9 @@ def make_subscriptions(
         else:
             sub_start = today - timedelta(days=random.randint(1, 60))
             sub_end = sub_start + timedelta(days=30)
-
         cancel_reason = None
         if sub_state == "cancelled":
             cancel_reason = "Отменено пользователем"
-
         subscriptions.append(
             (
                 user_id,
@@ -367,7 +343,6 @@ def make_subscriptions(
                 cancel_reason,
             )
         )
-
         purchased_at = datetime.combine(
             sub_start,
             time(hour=10),
@@ -380,7 +355,6 @@ def make_subscriptions(
                 purchased_at,
             )
         )
-
     return subscriptions, purchases
 
 
@@ -391,8 +365,7 @@ def make_history(
     now: datetime,
 ) -> list[tuple[object, ...]]:
     counts = make_counts(user_count, count)
-    history_rows = []
-
+    history_rows = list()
     for user_id, watch_count in enumerate(counts, start=1):
         movie_ids = random.sample(range(1, movie_count + 1), watch_count)
         for movie_id in movie_ids:
@@ -403,7 +376,6 @@ def make_history(
                 minutes=minutes_ago,
             )
             history_rows.append((user_id, movie_id, watched_at))
-
     return history_rows
 
 
@@ -414,15 +386,13 @@ def make_favorites(
     now: datetime,
 ) -> list[tuple[object, ...]]:
     counts = make_counts(user_count, count)
-    favorites = []
-
+    favorites = list()
     for user_id, favorite_count in enumerate(counts, start=1):
         movie_ids = random.sample(range(1, movie_count + 1), favorite_count)
         for movie_id in movie_ids:
             days_ago = random.randint(0, 540)
             added_at = now - timedelta(days=days_ago)
             favorites.append((user_id, movie_id, added_at))
-
     return favorites
 
 
@@ -434,8 +404,7 @@ def make_reviews(
     now: datetime,
 ) -> list[tuple[object, ...]]:
     user_review_counts = make_counts(user_count, count)
-    reviews = []
-
+    reviews = list()
     for user_id, review_count in enumerate(
         user_review_counts,
         start=1,
@@ -444,7 +413,6 @@ def make_reviews(
             range(1, movie_count + 1),
             review_count,
         )
-
         for movie_id in movie_ids:
             days_ago = random.randint(0, 540)
             reviewed_at = now - timedelta(days=days_ago)
@@ -461,7 +429,6 @@ def make_reviews(
                     reviewed_at,
                 )
             )
-
     return reviews
 
 
@@ -480,7 +447,6 @@ def validate_data(
                     f"{table_name}: ожидалось {expected_count}, "
                     f"получено {actual_count}."
                 )
-
         cur.execute(
             """
             SELECT EXISTS (
@@ -497,7 +463,6 @@ def validate_data(
             raise RuntimeError(
                 "У фильма должно быть от одного до трёх жанров."
             )
-
         for table_name in ("history", "favorites"):
             cur.execute(
                 f"""
@@ -514,7 +479,6 @@ def validate_data(
                     "У пользователя больше пяти записей "
                     f"в {table_name}."
                 )
-
         cur.execute(
             """
             SELECT
@@ -526,7 +490,6 @@ def validate_data(
             raise RuntimeError(
                 "Количество профилей должно совпадать с количеством users."
             )
-
         cur.execute(
             """
             SELECT
@@ -554,7 +517,6 @@ def show_counts(conn: psycopg.Connection) -> None:
         "favorites",
         "reviews",
     ]
-
     with conn.cursor() as cur:
         for table_name in table_names:
             cur.execute(
@@ -579,7 +541,6 @@ def main() -> None:
     )
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args()
-
     database_url = os.getenv("DATABASE_ADMIN_URL")
     if not database_url:
         database_url = psycopg.conninfo.make_conninfo(
@@ -589,12 +550,10 @@ def main() -> None:
             password=os.getenv("PGPASSWORD", "postgres"),
             dbname=os.getenv("APP_DB_NAME", "cinema_db"),
         )
-
     random.seed(args.seed)
     Faker.seed(args.seed)
     fake_en = Faker("en_US")
     fake_ru = Faker("ru_RU")
-
     if args.size == "small":
         data_size = SMALL_DATA
     else:
@@ -607,7 +566,6 @@ def main() -> None:
     admin_password = os.getenv("SEED_ADMIN_PASSWORD")
     if not admin_password:
         raise RuntimeError("Не задан SEED_ADMIN_PASSWORD.")
-
     users = make_users(user_count, fake_en)
     profiles = make_profiles(user_count, fake_ru)
     movies = make_movies(movie_count, fake_ru)
@@ -645,13 +603,11 @@ def main() -> None:
         fake_ru,
         now,
     )
-
     print(f"Загрузка набора: {args.size}")
     print(
         "Подготовка записей завершена. "
         "Подключение к PostgreSQL..."
     )
-
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -669,7 +625,6 @@ def main() -> None:
                 RESTART IDENTITY CASCADE
                 """
             )
-
         copy_rows(
             conn,
             "users",
@@ -750,7 +705,6 @@ def main() -> None:
             ],
             reviews,
         )
-
         expected_counts = {
             "users": user_count,
             "profiles": user_count,
@@ -765,20 +719,16 @@ def main() -> None:
             "reviews": data_size["reviews"],
         }
         validate_data(conn, expected_counts)
-
         if args.size == "large":
             total_records = sum(expected_counts.values())
             if total_records < 100_000:
                 raise RuntimeError(
                     "Большой набор должен содержать не менее 100 000 строк."
                 )
-
         with conn.cursor() as cur:
             cur.execute("ANALYZE")
             cur.execute("SELECT refresh_monthly_revenue()")
-
         show_counts(conn)
-
     print("Тестовые данные успешно загружены.")
     print("Администратор: admin@example.test")
     print("Пароль администратора задан через SEED_ADMIN_PASSWORD.")

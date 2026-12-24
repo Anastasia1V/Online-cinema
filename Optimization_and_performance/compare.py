@@ -1,5 +1,3 @@
-"""Замеряет запросы без индексов и с индексами, пишет таблицу в results.md."""
-
 import statistics
 import sys
 from pathlib import Path
@@ -7,7 +5,8 @@ from pathlib import Path
 import psycopg
 
 FOLDER = Path(__file__).parent
-FILES = sorted((FOLDER / "queries").glob("*.sql")) + [FOLDER / "write_cost.sql"]
+FILES = sorted((FOLDER / "queries").glob("*.sql")) + [
+    FOLDER / "write_cost.sql"]
 
 
 def get_explain(path):
@@ -31,12 +30,12 @@ def measure(connection, query):
     times = []
     for _ in range(5):
         row = connection.execute(json_query).fetchone()
-        # Откат нужен, чтобы тестовый INSERT не остался в базе
         connection.rollback()
         result = row[0][0]
         times.append(result["Execution Time"])
     plan = result["Plan"]
-    buffers = plan.get("Shared Hit Blocks", 0) + plan.get("Shared Read Blocks", 0)
+    buffers = plan.get("Shared Hit Blocks", 0) + plan.get(
+        "Shared Read Blocks", 0)
     return statistics.median(times), buffers, " -> ".join(get_nodes(plan))
 
 
@@ -67,16 +66,17 @@ def main():
         run_script(connection, "create_indexes.sql")
         after = [measure(connection, get_explain(path)) for path in FILES]
         save_plans(connection, "plans_after.txt")
-
     lines = [
         "# Сравнение до и после индексов",
         "",
-        "| Запрос | Время до, мс | Время после, мс | Буферы до | Буферы после |",
+        "| Запрос | Время до, мс | Время после, мс "
+        "| Буферы до | Буферы после |",
         "|---|---|---|---|---|",
     ]
     for path, old, new in zip(FILES, before, after):
         lines.append(
-            f"| {path.stem} | {old[0]:.3f} | {new[0]:.3f} | {old[1]} | {new[1]} |"
+            f"| {path.stem} | {old[0]:.3f} | {new[0]:.3f} | {
+                old[1]} | {new[1]} |"
         )
     lines += ["", "## Узлы планов", ""]
     for path, old, new in zip(FILES, before, after):

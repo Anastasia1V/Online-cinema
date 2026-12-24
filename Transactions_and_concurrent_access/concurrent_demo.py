@@ -44,7 +44,9 @@ def create_demo_tables():
             ON protected_demo(user_id)
             WHERE sub_state = 'active'"""
         )
-        connection.execute("TRUNCATE race_demo, protected_demo RESTART IDENTITY")
+        connection.execute(
+            "TRUNCATE race_demo, protected_demo RESTART IDENTITY"
+        )
 
 
 def insert_without_protection(barrier):
@@ -55,7 +57,8 @@ def insert_without_protection(barrier):
         barrier.wait()
         if existing_count == 0:
             connection.execute(
-                "INSERT INTO race_demo (user_id, sub_state) VALUES (1, 'active')"
+                "INSERT INTO race_demo (user_id, sub_state) "
+                "VALUES (1, 'active')"
             )
             return "создана активная подписка"
         return "подписка уже есть"

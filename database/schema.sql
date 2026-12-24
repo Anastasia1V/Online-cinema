@@ -1,8 +1,5 @@
 BEGIN;
 
--- Базовая схема Online-cinema. Изменения уже созданной схемы
--- выполняются через Alembic, а не повторным выполнением этого файла.
-
 CREATE TABLE users (
     user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_name VARCHAR(50) NOT NULL UNIQUE,

@@ -1,14 +1,11 @@
-"""Публичная регистрация, вход и получение своего аккаунта."""
-
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 from app import common, models, schemas
 from app.auth import get_current_user
 from app.database import get_session
 from app.security import create_access_token, hash_password, verify_password
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -18,14 +15,12 @@ def register(
     data: schemas.RegisterData,
     session: Session = Depends(get_session),
 ):
-    """Создаёт учётную запись и профиль в одной транзакции."""
     user = models.User(
         user_name=data.user_name,
         user_email=data.user_email,
         password_hash=hash_password(data.password),
         user_birthdate=data.user_birthdate,
     )
-
     try:
         session.add(user)
         session.flush()
@@ -44,7 +39,6 @@ def register(
     except Exception:
         session.rollback()
         raise
-
     return {
         "user_id": user.user_id,
         "user_name": user.user_name,
@@ -61,10 +55,8 @@ def login(
     user = session.scalar(
         select(models.User).where(models.User.user_name == data.user_name)
     )
-
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(401, "Неверный логин или пароль")
-
     return {
         "access_token": create_access_token(user.user_id),
         "token_type": "bearer",

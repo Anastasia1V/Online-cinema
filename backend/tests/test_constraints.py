@@ -1,7 +1,6 @@
 import psycopg
 import pytest
 
-
 BAD_COMMANDS = [
     "INSERT INTO genres (genre_name) VALUES ('Драма')",
     """INSERT INTO reviews (user_id, movie_id, review_rating, review_title)
@@ -63,7 +62,6 @@ def test_review_and_purchase_unique_constraints(db):
                 (user_id, movie_id, review_rating, review_title)
                 VALUES (3, 1, 8, 'Повторный отзыв')"""
             )
-
     with pytest.raises(psycopg.errors.UniqueViolation):
         with db.transaction():
             db.execute(

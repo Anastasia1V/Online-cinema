@@ -1,9 +1,3 @@
-"""Проверяет Alembic-миграции на отдельной временной базе.
-
-Скрипт создаёт исходную схему, добавляет строки до миграции, обновляет
-структуру и проверяет, что существующие данные сохранились.
-"""
-
 import os
 import subprocess
 import sys
@@ -80,7 +74,6 @@ def check_migration():
         version = connection.execute(
             "SELECT version_num FROM alembic_version"
         ).fetchone()[0]
-
         if user_count != 1 or profile_count != 1:
             raise AssertionError("Миграция изменила существующие строки.")
         if subscriptions[0][0] != "cancelled":
@@ -89,7 +82,6 @@ def check_migration():
             raise AssertionError("Для отменённой подписки нет причины.")
         if version != "002_active_subscription_index":
             raise AssertionError("Не применена последняя миграция Alembic.")
-
         connection.execute(
             """INSERT INTO subscriptions
             (user_id, type_id, sub_start, sub_end, sub_state)
@@ -105,13 +97,13 @@ def check_migration():
             connection.rollback()
         else:
             raise AssertionError(
-                "Частичный уникальный индекс не запретил вторую активную подписку."
+                "Частичный уникальный индекс "
+                "не запретил вторую активную подписку."
             )
 
 
 def main():
     recreate_database()
-
     with admin_connection(TEST_DATABASE, autocommit=True) as connection:
         connection.execute(
             (ROOT / "database/schema.sql").read_text(encoding="utf-8"),
@@ -138,7 +130,6 @@ def main():
             (user_id, type_id, sub_start, sub_end, sub_state)
             VALUES (1, 1, CURRENT_DATE - 10, CURRENT_DATE - 1, 'cancelled')"""
         )
-
     run_alembic()
     check_migration()
     print("Alembic: строки сохранены, новые ограничения и индекс применены.")
