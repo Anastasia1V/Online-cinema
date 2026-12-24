@@ -1,12 +1,30 @@
 # Online-cinema
 
-Курсовой проект по дисциплине «Базы данных». Система онлайн-кинотеки на
+Курсовой проект по дисциплине «Базы данных». Система онлайн-кинотеатра на
 PostgreSQL 18, Python 3.12, FastAPI, SQLAlchemy 2, Alembic и Docker Compose.
-В проекте один участник.
+
+Состав команды:
+Воровицкая Анастасия Романовна М8О-313БВ-24
+
+
+## Быстрый старт
+
+```bash
+cp .env.example .env          # необходимо вписать пароли и JWT_SECRET
+./run.sh up                   # запуск PostgreSQL + API
+./run.sh tests                # тесты успешно пройдут
+./run.sh                      # все доступные команды
+./run.sh down                 # остановка PostgreSQL + API
+```
+
+Клиент: http://localhost:8000/
+
+Swagger: http://localhost:8000/docs
+
 
 ## Что реализовано
 
-- 11 связанных предметных таблиц; схема нормализована до 3НФ.
+- 11 связанных предметных таблиц, схема соответствует 3НФ.
 - Внешние ключи, `NOT NULL`, `UNIQUE`, `CHECK`, частичный уникальный индекс,
   триггеры проверки периодов подписки и аудита.
 - Самостоятельная регистрация пользователя через веб-клиент и
@@ -29,6 +47,7 @@ PostgreSQL 18, Python 3.12, FastAPI, SQLAlchemy 2, Alembic и Docker Compose.
   аналитических запросов на контрольных данных.
 - Эксперимент `EXPLAIN (ANALYZE, BUFFERS)` до и после индексов.
 
+
 ## Структура проекта
 
 ```text
@@ -49,17 +68,18 @@ Online-cinema/
 ├── Transactions_and_concurrent_access/
 │                                    # атомарность и две сессии
 ├── Optimization_and_performance/    # EXPLAIN, индексы и сравнение
-├── docs/                            # ER, пояснения по ТЗ и личный вклад
 ├── compose.yaml
 ├── Dockerfile
 ├── run.sh
 └── README.md
 ```
 
+
 ## Требования
 
 Нужны Docker Engine с Docker Compose plugin и Bash. Все сервисы запускаются
 через Compose. Для Windows можно использовать Git Bash или WSL.
+
 
 ## Первый запуск
 
@@ -73,10 +93,20 @@ cp .env.example .env
 пароли/секреты. `JWT_SECRET` должен быть случайной строкой не короче 32
 символов. Не добавляйте `.env` в Git.
 
+Для генерации случайных значений в Git Bash можно использовать:
+
+```bash
+openssl rand -hex 32
+```
+
 Затем выполните:
 
 ```bash
 ./run.sh up
+```
+
+Для диагностики можно выполнить:
+```bash
 ./run.sh status
 ./run.sh logs
 ```
@@ -84,6 +114,7 @@ cp .env.example .env
 При первом запуске Compose создаёт PostgreSQL, исходную схему, справочники,
 применяет миграции Alembic, загружает малый набор, создаёт триггеры, роли и
 права, после чего запускает API.
+
 
 ## Клиент и API
 
@@ -102,40 +133,40 @@ email, пароль, дату рождения и отображаемое им�
 Администратор начального набора имеет логин `admin`, email
 `admin@example.test` и пароль из `SEED_ADMIN_PASSWORD` в `.env`. Обычные
 пользователи тестового генератора получают разные случайные маркеры
-неактивных учётных данных и не могут войти по общему паролю. Для демонстрации
-публичной регистрации создайте собственную запись.
+неактивных учётных данных и не могут войти по общему паролю.
+
 
 ## Основные пользовательские сценарии
-
 1. Посетитель регистрируется через веб-клиент, входит и открывает профиль.
 2. Пользователь открывает каталог, фильтрует фильмы по названию/жанру,
    добавляет фильм в избранное и записывает просмотр.
-3. Пользователь оставляет отзыв. Наличие записи в `history` не требуется:
-   фильм мог быть просмотрен на другой площадке.
+3. Пользователь оставляет отзыв.
 4. Пользователь выбирает тариф и срок подписки. Сервер атомарно создаёт
-   подписку и покупку; отмена сохраняет причину.
+   подписку и покупку. Отмена подписки сохраняет причину.
 5. Администратор управляет каталогом и справочниками, просматривает журнал
    аудита и запускает отчёты.
+
 
 ## Команды `run.sh`
 
 ```bash
-./run.sh up              # PostgreSQL, начальная схема, данные и API
-./run.sh down            # остановить контейнеры, данные сохранить
-./run.sh reset           # удалить том БД и создать всё заново
-./run.sh status          # состояние Compose
-./run.sh logs            # логи сервисов
-./run.sh tests           # автоматические тесты в отдельной БД cinema_test
-./run.sh large           # создать отдельную БД cinema_big с большим набором
-./run.sh migrate         # применить Alembic upgrade head
-./run.sh migration-test  # проверить миграцию на существующих строках
-./run.sh concurrency-demo # показать гонку и защиту индексом
-./run.sh pgadmin          # запустить pgAdmin
-./run.sh performance     # замерить запросы до и после индексов
+./run.sh up                # PostgreSQL, начальная схема, данные и API
+./run.sh down              # остановить контейнеры, данные сохранить
+./run.sh reset             # удалить том БД, чтобы потом создать всё заново
+./run.sh status            # состояние Compose
+./run.sh logs              # логи сервисов
+./run.sh tests             # автоматические тесты в отдельной БД cinema_test
+./run.sh large             # создать отдельную БД cinema_big для исследования производительности
+./run.sh migrate           # применить Alembic upgrade head
+./run.sh migration-test    # проверить миграцию на существующих строках
+./run.sh concurrency-demo  # показать гонку и защиту индексом
+./run.sh pgadmin           # запустить pgAdmin
+./run.sh performance       # замерить запросы до и после индексов
 ```
 
 `./run.sh large` создаёт отдельную БД `cinema_big` и не заменяет `cinema_db`.
-Для повторного создания большого набора достаточно повторить команду.
+Для повторного создания большого набора для исследования производительности достаточно повторить команду.
+
 
 ## Данные
 
@@ -149,25 +180,24 @@ email, пароль, дату рождения и отображаемое им�
 
 | Таблица | Малый набор | Большой набор |
 |---|---:|---:|
-| `users` | 1 000 | 100 000 |
-| `profiles` | 1 000 | 100 000 |
-| `movies` | 500 | 5 000 |
+| `users` | 1000 | 100000 |
+| `profiles` | 1000 | 100000 |
+| `movies` | 500 | 5000 |
 | `genres` | 20 | 20 |
 | `subscription_types` | 3 | 3 |
-| `movie_genres` | 500–1 500 | 5 000–15 000 |
-| `subscriptions` | 200 | 20 000 |
-| `purchases` | 200 | 20 000 |
-| `history` | 2 000 | 200 000 |
-| `favorites` | 2 000 | 50 000 |
-| `reviews` | 500 | 30 000 |
+| `movie_genres` | 500–1500 | 5000–15000 |
+| `subscriptions` | 200 | 20000 |
+| `purchases` | 200 | 20000 |
+| `history` | 2000 | 200000 |
+| `favorites` | 2000 | 50000 |
+| `reviews` | 500 | 30000 |
 
 У каждого сгенерированного фильма от одного до трёх жанров; у пользователя
 может быть от нуля до пяти просмотров и записей избранного. Отзывы
 генерируются независимо от просмотров. Для обычных сгенерированных аккаунтов
 создаются уникальные маркеры отключённых учётных данных, а не общий пароль или
-одинаковый хеш. Для бизнес-ограничений таблицы
-`movie_genres` и `history` не добавлены искусственные ограничения, которые
-мешали бы реальному использованию.
+одинаковый хеш.
+
 
 ## Пакетная загрузка CSV
 
@@ -179,13 +209,14 @@ docker compose --profile tools run --rm tools \
     python scripts/load_movies.py
 ```
 
-Некорректная строка откатывается, остальные корректные строки продолжают
+Некорректная строка откатывается, остальные корректные строки продолжают 
 загружаться. Журнал ошибок выводится в терминал.
+
 
 ## Схема и миграции Alembic
 
-`database/schema.sql` создаёт исходную схему. Все изменения уже созданной
-схемы проходят через Alembic:
+`database/schema.sql` создаёт исходную схему. 
+Все изменения уже созданной схемы проходят через Alembic:
 
 ```bash
 ./run.sh migrate
@@ -216,6 +247,7 @@ docker compose --profile tools run --rm tools \
 `alembic downgrade` следует применять только на тестовой БД или после резервной
 копии.
 
+
 ## SQL и отчёты
 
 В `SQL_and_analytical_functionality/queries` находится десять запросов:
@@ -232,18 +264,17 @@ docker compose --profile tools run --rm tools \
 - интервалы между просмотрами (LAG).
 
 Обычные представления: `v_watch_history`, `v_movie_statistics`.
-Материализованное: `mv_monthly_revenue`. Функция
-`refresh_monthly_revenue()` обновляет его стандартным `REFRESH MATERIALIZED
-VIEW`. Для ручного конкурентного обновления (после создания уникального
-индекса) выполните отдельной SQL-командой вне транзакционного блока:
+Материализованное: `mv_monthly_revenue`. 
+Функция `refresh_monthly_revenue()` обновляет его стандартным `REFRESH MATERIALIZED VIEW`. 
+Для ручного конкурентного обновления (после создания уникального индекса) выполните отдельной SQL-командой вне транзакционного блока:
 
 ```sql
 REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue;
 ```
 
-Отчёты доступны администратору через `GET /reports` и
-`GET /reports/{имя_файла_без_sql}`. В Swagger для них заданы параметры
-пагинации.
+Отчёты доступны администратору через `GET /reports` и `GET /reports/{имя_файла_без_sql}`.
+В Swagger для них заданы параметры пагинации.
+
 
 ## Серверная логика, транзакции и права
 
@@ -261,15 +292,14 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue;
 пользователей, фильмов, подписок и отзывов. Аудит содержит тип операции,
 время и старые/новые значения; `password_hash` в журнал не записывается.
 
-В `03_roles_and_permissions.sql` настраиваются две роли. `cinema_app` —
-единственная роль подключения приложения; она получает только права API.
-`cinema_logic` — внутренняя роль `NOLOGIN` с правами только на операции
-бизнес-функций, аудит и обновление материализованного представления. Функции
-`SECURITY DEFINER` принадлежат `cinema_logic`, а не суперпользователю. Создание
-схемы и миграции выполняются административным подключением. Пароли и JWT-
-секрет находятся в `.env`, который исключён из Git и Docker build context.
-Используются `GRANT`/`REVOKE`, принцип наименьших привилегий и фиксированный
-`search_path`; RLS не используется.
+В `03_roles_and_permissions.sql` настраиваются две роли. 
+`cinema_app` — единственная роль подключения приложения, получает только права API. 
+`cinema_logic` — внутренняя роль `NOLOGIN` с правами только на операции бизнес-функций, аудит и обновление материализованного представления. 
+Функции `SECURITY DEFINER` принадлежат `cinema_logic`, а не суперпользователю. 
+Создание схемы и миграции выполняются административным подключением. 
+Пароли и JWT-секрет находятся в `.env`, который исключён из Git и Docker build context.
+Используются `GRANT`/`REVOKE`, принцип наименьших привилегий и фиксированный `search_path`.
+
 
 ## Конкурентный доступ
 
@@ -282,23 +312,21 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue;
 - `buy_subscription_transaction.sql` — покупка подписки и оплата;
 - `session_1.sql` и `session_2.sql` — два ручных сценария;
 - `concurrent_demo.py` — две независимые сессии, демонстрация гонки
-  check-then-act и защиты уникальным индексом. Перед запуском выполните
+  check-then-act и защиты уникальным индексом. Перед запуском надо выполнить
   `./run.sh large`, затем `./run.sh concurrency-demo`.
+
 
 ## Оптимизация
 
-В `Optimization_and_performance/queries` расположены четыре запроса для
-реальной нагрузки; пятый сценарий оценивает стоимость индексов при вставке.
-`compare.py` пять раз выполняет `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` и
-считает медиану времени, число buffer hits/reads и узлы плана. Скрипт
-создаёт индексы после первого замера и формирует:
+В `Optimization_and_performance/queries` расположены четыре запроса для реальной нагрузки. Пятый сценарий оценивает стоимость индексов при вставке.
+`compare.py` пять раз выполняет `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` и считает медиану времени, число buffer hits/reads и узлы плана. 
+Скрипт создаёт индексы после первого замера и формирует:
 
 - `results.md` — сравнительную таблицу;
 - `plans_before.txt` и `plans_after.txt` — планы до и после.
 
-Результаты зависят от оборудования, настроек PostgreSQL и состояния кеша.
-Их нельзя заполнять выдуманными числами. Изменения данных учитываются
-отдельным сценарием вставки 10 000 строк с откатом.
+Изменения данных учитываются отдельным сценарием вставки 10000 строк с откатом.
+
 
 ## Тестирование
 
@@ -318,23 +346,222 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY mv_monthly_revenue;
 - конкурентную покупку через два независимых соединения;
 - три отчёта, для которых заранее вычислены ожидаемые результаты.
 
-## Документы проекта
 
-- `database/description.md` — описание предметной области, таблиц, связей,
-  функциональных зависимостей, 3НФ и действий ON DELETE/UPDATE.
-- `docs/er_diagram.png` — ER-диаграмма.
-- `docs/realization_by_tz.md` — соответствие пунктам ТЗ с указанием файлов.
-- `docs/contribution.md` — индивидуальный вклад.
-- `docs/file_inventory.md` — полный перечень файлов комплекта.
+# Полный перечень файлов проекта
 
-## Перечень файлов
+| Файл | Назначение |
+|---|---|
+| `.dockerignore` | Исключения из контекста Docker build. |
+| `.env.example` | Шаблон переменных окружения; реальные секреты сюда не записываются. |
+| `.gitignore` | Файлы и каталоги, которые не следует добавлять в Git. |
+| `Dockerfile` | Сборка образа Python-приложения и инструментов. |
+| `Optimization_and_performance/analysis.md` | Обоснование запросов, индексов и методики эксперимента. |
+| `Optimization_and_performance/compare.py` | Сравнивает планы EXPLAIN ANALYZE BUFFERS до и после индексов. |
+| `Optimization_and_performance/create_indexes.sql` | Индексы для характерных запросов. |
+| `Optimization_and_performance/drop_indexes.sql` | Удаляет проверяемые индексы для замера до оптимизации. |
+| `Optimization_and_performance/queries/1_user_history.sql` | Характерный запрос для анализа плана и индексов. |
+| `Optimization_and_performance/queries/2_movie_reviews.sql` | Характерный запрос для анализа плана и индексов. |
+| `Optimization_and_performance/queries/3_ending_subscriptions.sql` | Характерный запрос для анализа плана и индексов. |
+| `Optimization_and_performance/queries/4_movie_by_title.sql` | Характерный запрос для анализа плана и индексов. |
+| `Optimization_and_performance/write_cost.sql` | Измерение стоимости индексов на пакетной вставке. |
+| `README.md` | Инструкция по установке, запуску, проверке и демонстрации, содержит всю документацию проекта. |
+| `SQL_and_analytical_functionality/queries/01_user_watch_history.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/02_movies_without_views.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/03_popular_genres.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/04_movies_above_genre_rating.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/05_active_subscribers_with_favorites.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/06_subscribers_without_reviews.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/07_top_movies_in_genre.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/08_monthly_revenue_report.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/09_user_segments_report.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/queries/10_watch_intervals.sql` | Операционный или аналитический SQL-запрос. |
+| `SQL_and_analytical_functionality/views/mv_monthly_revenue.sql` | Материализованный отчёт по выручке и функция обновления. |
+| `SQL_and_analytical_functionality/views/v_movie_statistics.sql` | Представление статистики фильмов. |
+| `SQL_and_analytical_functionality/views/v_watch_history.sql` | Представление истории с данными связанных сущностей. |
+| `SQL_and_analytical_functionality/views/views_demo.sql` | Примеры обращения к представлениям. |
+| `Server_logic_and_data_integrity/03_roles_and_permissions.sql` | Роли приложения и SQL-логики, GRANT/REVOKE. |
+| `Server_logic_and_data_integrity/04_constraints_test.sql` | Ручные SQL-сценарии проверки ограничений. |
+| `Server_logic_and_data_integrity/exceptions_demo.sql` | Демонстрация обработки исключений PostgreSQL. |
+| `Server_logic_and_data_integrity/functions.sql` | Функции покупки/отмены подписки, просмотра и отчётных вычислений. |
+| `Server_logic_and_data_integrity/triggers.sql` | Проверки периодов, времени просмотра, оплаты и аудит-триггеры. |
+| `Transactions_and_concurrent_access/buy_subscription_transaction.sql` | Создание подписки и оплаты в одной транзакции. |
+| `Transactions_and_concurrent_access/concurrent_demo.py` | Воспроизводимая демонстрация гонки и защиты индексом. |
+| `Transactions_and_concurrent_access/register_user_transaction.sql` | Регистрация пользователя и профиля в одной транзакции. |
+| `Transactions_and_concurrent_access/session_1.sql` | Первая сессия сценария конкурентного доступа. |
+| `Transactions_and_concurrent_access/session_2.sql` | Вторая сессия сценария конкурентного доступа. |
+| `backend/app/__init__.py` | Вспомогательный файл проекта. |
+| `backend/app/auth.py` | Проверка токена и прав администратора. |
+| `backend/app/common.py` | Общие CRUD, фильтрация, сортировка и пагинация. |
+| `backend/app/crud.py` | Регистрация повторно используемых CRUD-маршрутов. |
+| `backend/app/database.py` | Подключение SQLAlchemy под отдельной ролью cinema_app. |
+| `backend/app/errors.py` | Преобразование SQLSTATE PostgreSQL в HTTP-ошибки. |
+| `backend/app/main.py` | Создание FastAPI-приложения и подключение маршрутов. |
+| `backend/app/models.py` | SQLAlchemy 2 ORM-модели предметных таблиц. |
+| `backend/app/routes_admin.py` | Административный CRUD и служебные действия. |
+| `backend/app/routes_auth.py` | Публичная регистрация, вход и получение своего аккаунта. |
+| `backend/app/routes_public.py` | Публичный каталог, жанры, тарифы и отзывы. |
+| `backend/app/routes_reports.py` | Доступ к аналитическим отчётам. |
+| `backend/app/routes_user.py` | Личный кабинет, история, избранное, отзывы и подписки. |
+| `backend/app/schemas.py` | Pydantic-схемы и проверки входных данных. |
+| `backend/app/security.py` | PBKDF2-HMAC-SHA256 и выпуск/проверка JWT. |
+| `backend/app/static/app.js` | Клиентская логика форм регистрации/входа и личного кабинета. |
+| `backend/app/static/index.html` | Веб-интерфейс регистрации, входа и каталога. |
+| `backend/app/static/style.css` | Оформление веб-интерфейса. |
+| `backend/tests/conftest.py` | Создание отдельной тестовой БД и фикстуры подключений. |
+| `backend/tests/control_data.sql` | Контрольные данные для тестов аналитики и сценариев. |
+| `backend/tests/test_api.py` | Проверки регистрации, API, CRUD и пользовательских сценариев. |
+| `backend/tests/test_concurrent_access.py` | Проверки двух конкурентных подключений. |
+| `backend/tests/test_constraints.py` | Проверки UNIQUE, CHECK и бизнес-ограничений. |
+| `backend/tests/test_permissions.py` | Проверки минимальных прав ролей БД. |
+| `backend/tests/test_reports.py` | Проверки аналитических запросов на известных результатах. |
+| `backend/tests/test_transactions.py` | Проверки составных транзакций и откатов. |
+| `compose.yaml` | Сервисы PostgreSQL, API, инициализации, тестов и pgAdmin. |
+| `database/description.md` | Предметная модель, связи, функциональные зависимости и 3НФ. |
+| `database/initial_dictionaries.sql` | Начальные записи справочников жанров и тарифов. |
+| `database/schema.sql` | Исходная схема одиннадцати предметных таблиц. |
+| `er_diagram.png` | Изображение ER-диаграммы. |
+| `migrations/alembic.ini` | Конфигурация Alembic. |
+| `migrations/env.py` | Подключение Alembic к PostgreSQL и метаданным SQLAlchemy. |
+| `migrations/script.py.mako` | Шаблон новых Alembic-миграций. |
+| `migrations/versions/001_add_cancel_reason.py` | Добавляет причину отмены и заполняет старые записи. |
+| `migrations/versions/002_active_subscription_index.py` | Добавляет частичный уникальный индекс активных подписок. |
+| `requirements.txt` | Зафиксированные зависимости Python. |
+| `run.sh` | Команды управления проектом из Bash. |
+| `scripts/generate_data.py` | Воспроизводимый генератор малого и большого наборов. |
+| `scripts/load_movies.py` | Построчная CSV-загрузка с SAVEPOINT и обработкой ошибок. |
+| `scripts/movies_batch.csv` | Пример CSV для пакетной загрузки, включая ошибочные строки. |
+| `scripts/setup_database.py` | Создаёт БД, применяет миграции, загружает данные и права. |
+| `scripts/test_migration.py` | Проверяет сохранение существующих данных при миграции. |
 
-Полный пофайловый перечень исходного кода, SQL, миграций, тестов, данных и
-документации приведён в `docs/file_inventory.md`.
 
-## Соответствие техническому заданию
+# Реализация технического задания
 
-Развёрнутая таблица соответствия разделам 1–10 ТЗ и конкретным исходным
-файлам находится в `docs/realization_by_tz.md`. Невоспроизводимые в текущей
-среде проверки (реальный запуск Docker/PostgreSQL и замеры производительности)
-следует выполнить на целевой машине перед защитой.
+## 1. Общая цель
+
+Реализована реляционная информационная система Online-cinema на PostgreSQL. Предметная логика включает регистрацию пользователей, каталог, историю, избранное, отзывы, тарифы, подписки, покупки и отчётность. REST API и веб-клиент работают с одной базой данных.
+
+## 2. Проектирование базы данных
+
+### 2.1. Логическая модель и целостность
+
+- Не менее восьми связанных содержательных таблиц: реализовано 11 таблиц в
+  `database/schema.sql`.
+- Связи 1:1, 1:M и M:N: `profiles`, `subscriptions/purchases`, `history`,
+  `reviews`, `movie_genres`, `favorites`.
+- 3НФ, функциональные зависимости и объяснение решений: `database/description.md`.
+- ER-диаграмма: `er_diagram.png`.
+- Типы, PK, FK, NOT NULL, UNIQUE и CHECK: `database/schema.sql` и
+  `backend/app/models.py`.
+- ON DELETE/ON UPDATE: FK-ограничения в `database/schema.sql`.
+- Бизнес-ограничения: частичный уникальный индекс в миграции 002; ограничения
+  отзывов и покупок в схеме; проверка периодов и блокировка строки пользователя
+  в `Server_logic_and_data_integrity/triggers.sql`.
+
+### 2.2. Данные и изменение схемы
+
+- Реалистичный воспроизводимый набор: `scripts/generate_data.py`.
+- Малый объём: 1000 пользователей, 500 фильмов, 20 жанров, 3 тарифа,
+  200 подписок и покупок, 2000 просмотров, 2000 избранных, 500 отзывов.
+- Большой объём: 100000 пользователей, 5000 фильмов, 20 жанров, 3 тарифа,
+  20000 подписок и покупок, 200000 просмотров, 50000 избранных,
+  30000 отзывов. Дополнительно генерируются связи фильмов с жанрами.
+- Генератор использует `COPY`, фиксируемый seed, проверяет количества,
+  кардинальности связей и ограничения по числу записей истории/избранного.
+- Поштучная CSV-загрузка с SAVEPOINT на строку и сохранением сообщений об
+  ошибках: `scripts/load_movies.py`.
+- Миграции: Alembic, `migrations/versions/001_add_cancel_reason.py` и
+  `002_active_subscription_index.py`. Первая добавляет колонку, переносит
+  старые строки в новое состояние и добавляет CHECK; вторая добавляет частичный
+  уникальный индекс. Существующие пользовательские строки не удаляются.
+- Проверка миграции на непустой базе: `scripts/test_migration.py`.
+
+## 3. SQL-запросы и отчёты
+
+Десять самостоятельных запросов (8 операционных + 2 комплексных аналитических отчёта) 
+находятся в `SQL_and_analytical_functionality/queries/`.
+Они используют внутренние и внешние соединения, агрегаты, GROUP BY/HAVING,
+подзапросы, EXISTS/NOT EXISTS, CTE, RANK, ROW_NUMBER и LAG.
+
+Два многоэтапных отчёта: `08_monthly_revenue_report.sql` и
+`09_user_segments_report.sql`. Представления: `v_watch_history` и
+`v_movie_statistics`; материализованное представление — `mv_monthly_revenue`.
+Обновление обычным способом доступно через функцию
+`refresh_monthly_revenue()`. Для конкурентного обновления приведён отдельный
+SQL-сценарий в `views/views_demo.sql`.
+
+## 4. Функции, триггеры и аудит
+
+Функции и процедура: `Server_logic_and_data_integrity/functions.sql`:
+`get_movie_rating`, `buy_subscription`, `cancel_subscription`, `record_watch`,
+`update_sub_states`. Триггеры находятся в `triggers.sql`: контроль состояния и
+пересечения подписок, проверка времени просмотра, сохранение суммы покупки,
+аудит. Аудит охватывает `users`, `movies`, `subscriptions` и `reviews`, хранит
+операцию, время и старые/новые значения. Хеш пароля удаляется из JSON аудита.
+
+## 5. Транзакции и конкуренция
+
+- Регистрация + профиль: транзакция API (`backend/app/routes_auth.py`) и воспроизводимый
+  SQL-сценарий в `Transactions_and_concurrent_access/register_user_transaction.sql`.
+- Подписка + покупка: `buy_subscription` и
+  `Transactions_and_concurrent_access/buy_subscription_transaction.sql`.
+- Откат при ошибке: `backend/tests/test_transactions.py`.
+- Две независимые сессии: `session_1.sql`, `session_2.sql`.
+- Гонка check-then-act и защита: `concurrent_demo.py`.
+- Реальная операция подписки защищена блокировкой пользователя `FOR UPDATE`, 
+  частичным уникальным индексом active и проверкой непересечения интервалов.
+  Автотест: `backend/tests/test_concurrent_access.py`.
+
+## 6. Производительность
+
+Четыре прикладных запроса — `Optimization_and_performance/queries/`.
+Для каждого используется `EXPLAIN (ANALYZE, BUFFERS)`. Скрипты
+`drop_indexes.sql` и `create_indexes.sql` позволяют снять планы до и после
+индексов. `compare.py` выполняет несколько повторов и формирует `results.md`,
+`plans_before.txt` и `plans_after.txt`. Отдельный `write_cost.sql` показывает
+стоимость индексов при вставке. Числа не фиксируются в репозитории заранее:
+Результаты заполняются после ./run.sh performance,
+их нужно получать на конкретной машине и большом наборе данных.
+
+
+## 7. Приложение и интеграция
+
+- REST API: FastAPI, `backend/app/`.
+- Валидация: Pydantic-схемы `backend/app/schemas.py`.
+- CRUD каталога и справочников: `routes_admin.py` и `add_crud` в `crud.py`.
+- Самостоятельная регистрация: `POST /auth/register`, доступна без входа.
+  Веб-клиент `backend/app/static/index.html` содержит форму регистрации;
+  JavaScript отправляет данные в API и после успешной регистрации выполняет вход. 
+  Регистрация создаёт профиль в той же транзакции.
+- Полные сценарии: регистрация/вход, личный кабинет, история, избранное,
+  отзывы, покупка и отмена подписки.
+- Фильтры, сортировка и пагинация: `common.py` и параметры маршрутов.
+- OpenAPI/Swagger: `/docs`; ReDoc: `/redoc`.
+- Роль подключения `cinema_app` и внутренняя роль `cinema_logic NOLOGIN`;
+  функции `SECURITY DEFINER` принадлежат ограниченной роли, а не суперпользователю.
+  Настройка прав: `.env.example`, Compose и `03_roles_and_permissions.sql`.
+- Авторизация через JWT; права администратора и владельца строк проверяются
+  сервером, пользовательский идентификатор не принимается из тела запроса.
+
+## 8. Тестирование и воспроизводимый запуск
+
+- `backend/tests/test_constraints.py`: ограничения и некорректные операции.
+- `backend/tests/test_permissions.py`: разграничение ролей `cinema_app` и
+  `cinema_logic`, включая запрет изменения `is_admin`.
+- `test_api.py`: публичная регистрация, вход, клиентские сценарии и CRUD.
+- `test_transactions.py`: атомарность, rollback и бизнес-операции.
+- `test_concurrent_access.py`: два соединения и безопасная параллельная покупка.
+- `test_reports.py`: три аналитических отчёта на фиксированном наборе с
+  заранее известными результатами.
+- `compose.yaml`: PostgreSQL, setup, API, вспомогательные инструменты,
+  тесты и pgAdmin. Команды запуска собраны в `run.sh`.
+
+
+# Индивидуальный вклад участника
+
+1. Анализ предметной области онлайн-кинотеатра и требований технического задания.
+2. Проектирование реляционной модели, определение ключей, связей, ограничений, функциональных зависимостей и нормализация до 3НФ.
+3. Разработка схемы PostgreSQL, справочников, Alembic-миграций, функций, триггеров и аудита.
+4. Реализация REST API, самостоятельной регистрации, аутентификации JWT, разграничения доступа, клиентского интерфейса и бизнес-сценариев.
+5. Подготовка воспроизводимого малого и большого набора данных, CSV-загрузчика, SQL-запросов, представлений и аналитических отчётов.
+6. Подготовка сценариев транзакций, проверки отката, конкуренции и оптимизации.
+7. Разработка автоматических тестов, Docker Compose, README и пояснительных материалов.

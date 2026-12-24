@@ -7,19 +7,19 @@ cd "$ROOT"
 usage() {
     cat <<'HELP'
 Команды:
-  ./run.sh up             Запустить PostgreSQL, API и начальные данные
-  ./run.sh down           Остановить контейнеры
-  ./run.sh reset          Удалить том PostgreSQL и создать всё заново
-  ./run.sh logs           Показать логи
-  ./run.sh status         Показать состояние сервисов
-  ./run.sh tests          Запустить автоматические тесты
-  ./run.sh large          Создать отдельную БД с большим набором данных
-  ./run.sh migrate        Применить новые Alembic-миграции
-  ./run.sh migration-test Проверить миграцию на существующих данных
+  ./run.sh up               Запустить PostgreSQL, API и начальные данные
+  ./run.sh down             Остановить контейнеры
+  ./run.sh reset            Удалить том PostgreSQL и создать всё заново
+  ./run.sh logs             Показать логи
+  ./run.sh status           Показать состояние сервисов
+  ./run.sh tests            Запустить автоматические тесты
+  ./run.sh large            Создать отдельную БД с большим набором данных
+  ./run.sh migrate          Применить новые Alembic-миграции
+  ./run.sh migration-test   Проверить миграцию на существующих данных
   ./run.sh concurrency-demo Показать гонку и защиту уникальным индексом
-  ./run.sh pgadmin        Запустить pgAdmin
-  ./run.sh performance    Сравнить планы запросов до и после индексов
-  ./run.sh help           Показать эту справку
+  ./run.sh pgadmin          Запустить pgAdmin
+  ./run.sh performance      Сравнить планы запросов до и после индексов
+  ./run.sh help             Показать эту справку
 HELP
 }
 

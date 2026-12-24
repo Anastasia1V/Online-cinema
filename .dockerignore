@@ -1,6 +1,7 @@
 # Секреты и локальные файлы
 .env
-.env.*.local
+.env.*
+!.env.example
 .git
 .vscode
 .idea
