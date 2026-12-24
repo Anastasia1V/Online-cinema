@@ -64,7 +64,7 @@ async function loadAccount() {
     history,
     row => `Фильм #${row.movie_id} · ${new Date(row.watched_at).toLocaleString()}`,
   );
-  renderSimpleList("favorites-list", favorites, row => `Фильм #${row.movie_id}`);
+  renderFavorites(favorites);
   renderSimpleList(
     "reviews-list",
     reviews,
@@ -93,6 +93,30 @@ function renderSimpleList(elementId, values, format) {
   for (const value of values) {
     const item = document.createElement("div");
     item.textContent = format(value);
+    container.append(item);
+  }
+}
+
+function renderFavorites(values) {
+  const container = document.getElementById("favorites-list");
+  container.replaceChildren();
+  if (values.length === 0) {
+    container.textContent = "Пока нет записей";
+    return;
+  }
+  for (const value of values) {
+    const item = document.createElement("div");
+    item.className = "favorite-item";
+    const title = document.createElement("span");
+    title.textContent = `Фильм #${value.movie_id}`;
+    item.append(title);
+    addButton(item, "Удалить", async () => {
+      await api(`/my/favorites/${value.movie_id}`, {
+        method: "DELETE"
+      });
+      await loadAccount();
+      showMessage("Фильм удалён из избранного.");
+    }, true);
     container.append(item);
   }
 }

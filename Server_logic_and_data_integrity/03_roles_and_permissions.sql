@@ -72,6 +72,7 @@ TO cinema_logic;
 GRANT UPDATE (user_id) ON users TO cinema_logic;
 GRANT INSERT, UPDATE ON subscriptions TO cinema_logic;
 GRANT INSERT ON purchases, history, audit_log TO cinema_logic;
+GRANT SELECT (history_id) ON history TO cinema_logic;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cinema_logic;
 
 -- Владелец SECURITY DEFINER имеет только необходимые права, а не права
